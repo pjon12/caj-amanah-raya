@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kalkulator Caj Amanah Raya</title>
+  <style>
+    body{font-family:Arial, sans-serif;background:#f7f9fc;margin:0;padding:20px;}
+    .card{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);padding:20px;max-width:600px;margin:auto;}
+    h1{font-size:20px;margin-top:0;color:#0b2447;}
+    label{font-weight:bold;display:block;margin-top:10px;}
+    input{padding:10px;width:100%;margin-top:5px;border:1px solid #ccc;border-radius:6px;}
+    .result{margin-top:15px;padding:12px;background:#eef7ff;border-radius:6px;}
+    .big{font-size:20px;font-weight:bold;color:#083358;}
+    table{width:100%;border-collapse:collapse;margin-top:15px;}
+    th,td{padding:8px;border-bottom:1px solid #ddd;text-align:left;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Kalkulator Caj Amanah Raya</h1>
+    <label for="nilai">Masukkan Nilai Harta (RM)</label>
+    <input id="nilai" type="text" placeholder="cth: 350000" />
+    <div class="result">
+      <div>Anggaran Caj:</div>
+      <div id="anggaran" class="big">RM 0.00</div>
+      <div id="effective" style="font-size:13px;color:#555;">Peratusan efektif: —</div>
+    </div>
+    <h3>Jadual Rujukan</h3>
+    <table>
+      <thead><tr><th>Nilai Harta (RM)</th><th>Kadar Caj</th></tr></thead>
+      <tbody>
+        <tr><td>0 – 25,000</td><td>5%</td></tr>
+        <tr><td>25,001 – 250,000</td><td>4%</td></tr>
+        <tr><td>250,001 – 500,000</td><td>3%</td></tr>
+        <tr><td>500,001 – 1,000,000</td><td>2%</td></tr>
+        <tr><td>&gt; 1,000,000</td><td>1%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <script>
+    function parseCurrencyInput(str){
+      if(!str) return 0;
+      const cleaned = str.replace(/[^\d.]/g,'');
+      if(cleaned === '') return 0;
+      const parts = cleaned.split('.');
+      const normalized = parts.length>1 ? parts[0] + '.' + parts.slice(1).join('') : parts[0];
+      const n = Number(normalized);
+      return Number.isFinite(n) ? n : 0;
+    }
+    function formatRM(x){
+      const n = Number(x) || 0;
+      return n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    function computeCaj(value){
+      let remaining = value;
+      let fee = 0;
+      const tier1 = Math.min(remaining, 25000); fee += tier1 * 0.05; remaining -= tier1;
+      if(remaining <= 0) return fee;
+      const tier2 = Math.min(remaining, 225000); fee += tier2 * 0.04; remaining -= tier2;
+      if(remaining <= 0) return fee;
+      const tier3 = Math.min(remaining, 250000); fee += tier3 * 0.03; remaining -= tier3;
+      if(remaining <= 0) return fee;
+      const tier4 = Math.min(remaining, 500000); fee += tier4 * 0.02; remaining -= tier4;
+      if(remaining <= 0) return fee;
+      if(remaining > 0){ fee += remaining * 0.01; }
+      return fee;
+    }
+    const input = document.getElementById('nilai');
+    const anggaranEl = document.getElementById('anggaran');
+    const effectiveEl = document.getElementById('effective');
+    function updateFromInput(){
+      const raw = input.value;
+      const val = parseCurrencyInput(raw);
+      const fee = computeCaj(val);
+      anggaranEl.textContent = 'RM ' + formatRM(fee);
+      if(val > 0){
+        effectiveEl.textContent = 'Peratusan efektif: ' + ((fee/val)*100).toFixed(3) + '%';
+      } else {
+        effectiveEl.textContent = 'Peratusan efektif: —';
+      }
+    }
+    input.addEventListener('input', () => { updateFromInput(); });
+  </script>
+</body>
+</html>
